@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <title>Decimal Master - ม.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap');
+        body { font-family: 'Kanit', sans-serif; background: #f0fdfa; overflow: hidden; }
+        .btn-game { transition: all 0.2s; transform: scale(1); }
+        .btn-game:hover { transform: scale(1.05); }
+        .btn-game:active { transform: scale(0.95); }
+        .correct-anim { animation: pulse 0.5s; background: #10b981 !important; }
+        .wrong-anim { animation: shake 0.4s; background: #ef4444 !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0)} 25% {transform: translateX(-10px)} 75% {transform: translateX(10px)} }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center p-4">
+
+<div id="app" class="w-full max-w-4xl bg-white rounded-[3rem] shadow-2xl p-8 border-4 border-teal-200">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-teal-800">การบวกและการลบทศนิยม</h1>
+        <div class="flex gap-4">
+            <div class="px-6 py-2 bg-teal-100 rounded-full font-bold text-teal-700">คะแนน: <span id="score">0</span></div>
+            <div class="px-6 py-2 bg-teal-100 rounded-full font-bold text-teal-700">ข้อ: <span id="qIdx">1</span>/10</div>
+        </div>
+    </div>
+
+    <!-- Viewport -->
+    <div class="h-96 flex flex-col justify-center items-center bg-gray-50 rounded-3xl border-2 border-dashed border-teal-200">
+        <div id="question" class="text-6xl font-bold text-gray-700 mb-8 tracking-widest">0.00 + 0.00</div>
+        <div id="hintText" class="text-teal-600 font-medium mb-4 italic opacity-0">💡 คำใบ้: วางจุดทศนิยมให้ตรงกันนะ!</div>
+        <div id="options" class="grid grid-cols-2 gap-4 w-full max-w-lg"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="mt-8 flex justify-center gap-4">
+        <button onclick="showHint()" class="bg-amber-400 hover:bg-amber-500 text-white px-8 py-3 rounded-2xl font-bold text-lg">💡 ขอคำใบ้</button>
+    </div>
+</div>
+
+<script>
+    const data = [
+        {q: "12.50 + 3.75", a: 16.25}, {q: "25.60 - 8.45", a: 17.15},
+        {q: "7.80 + 2.35", a: 10.15}, {q: "15.00 - 6.75", a: 8.25},
+        {q: "4.25 + 3.50", a: 7.75}, {q: "20.50 - 7.25", a: 13.25},
+        {q: "6.75 + 1.80", a: 8.55}, {q: "30.00 - 12.65", a: 17.35},
+        {q: "8.45 + 2.55", a: 11.00}, {q: "18.75 - 9.50", a: 9.25}
+    ];
+
+    let current = 0; let score = 0;
+
+    function speak(text) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'th-TH';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function loadQ() {
+        const q = data[current];
+        document.getElementById('question').innerText = q.q;
+        document.getElementById('qIdx').innerText = current + 1;
+        document.getElementById('hintText').style.opacity = '0';
+        
+        const opts = document.getElementById('options');
+        opts.innerHTML = '';
+        
+        let answers = [q.a, q.a + 1.1, q.a - 0.5, q.a + 2.2].sort(() => Math.random() - 0.5);
+        
+        answers.forEach(val => {
+            const btn = document.createElement('button');
+            btn.className = "btn-game bg-teal-500 text-white p-4 rounded-2xl text-2xl font-bold shadow-lg";
+            btn.innerText = val.toFixed(2);
+            btn.onclick = () => check(val, q.a, btn);
+            opts.appendChild(btn);
+        });
+    }
+
+    function check(val, correct, btn) {
+        if(val === correct) {
+            btn.classList.add('correct-anim');
+            score += 10;
+            document.getElementById('score').innerText = score;
+            speak("เก่งมากครับ คำตอบถูกต้อง");
+            setTimeout(() => {
+                current++;
+                current < 10 ? loadQ() : alert("ยินดีด้วย! คุณคือ Decimal Master 🏆");
+            }, 1000);
+        } else {
+            btn.classList.add('wrong-anim');
+            speak("ลองใหม่อีกครั้งครับ ตรวจสอบจุดทศนิยมดูนะ");
+            setTimeout(() => btn.classList.remove('wrong-anim'), 500);
+        }
+    }
+
+    function showHint() {
+        document.getElementById('hintText').style.opacity = '1';
+        speak("ลองตั้งหลักเลขให้ตรงกันนะครับ");
+    }
+
+    loadQ();
+</script>
+</body>
+</html>
